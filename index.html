@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sandeep Balaji — Product Designer</title>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    html, body { margin: 0; padding: 0; background: #020a02; color: #fff; height: 100%; }
+    * { box-sizing: border-box; margin: 0; padding: 0; scrollbar-width: thin; scrollbar-color: rgba(0,255,65,0.1) transparent; }
+    *::-webkit-scrollbar { width: 5px; }
+    *::-webkit-scrollbar-track { background: transparent; }
+    *::-webkit-scrollbar-thumb { background: rgba(0,255,65,0.12); border-radius: 3px; }
+    a { color: inherit; text-decoration: none; }
+
+    @keyframes blink      { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+    @keyframes blinkSlow  { 0%, 100% { opacity: 0.25; } 50% { opacity: 0.55; } }
+    @keyframes nameGlow {
+      0%, 100% { text-shadow: 0 0 8px rgba(0,255,65,0.35), 0 0 30px rgba(0,255,65,0.12), 0 0 70px rgba(0,255,65,0.05); }
+      50%       { text-shadow: 0 0 14px rgba(0,255,65,0.55), 0 0 45px rgba(0,255,65,0.22), 0 0 90px rgba(0,255,65,0.08); }
+    }
+    @keyframes fadeIn        { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes screenFlicker { 0%, 96% { opacity: 1; } 97% { opacity: 0.975; } 98.5% { opacity: 0.985; } 100% { opacity: 1; } }
+    @keyframes viewFadeIn    { from { opacity: 0; } to { opacity: 1; } }
+
+    @media (prefers-reduced-motion: reduce) {
+      * { animation-duration: 0s !important; transition-duration: 0s !important; }
+    }
+
+    /* ── PILL NAV ── */
+    .pill-nav {
+      position: fixed;
+      top: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      background: rgba(8,20,8,0.72);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(0,255,65,0.15);
+      border-radius: 999px;
+      padding: 10px 26px;
+      white-space: nowrap;
+      box-shadow: 0 4px 32px rgba(0,0,0,0.55), 0 0 0 0.5px rgba(0,255,65,0.06) inset;
+    }
+    .pill-nav .nav-sb {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      font-weight: 700;
+      color: #00FF41;
+      letter-spacing: 2px;
+      cursor: pointer;
+      text-shadow: 0 0 12px rgba(0,255,65,0.3);
+      transition: text-shadow 0.25s;
+    }
+    .pill-nav .nav-sb:hover { text-shadow: 0 0 20px rgba(0,255,65,0.55); }
+    .pill-nav .nav-divider {
+      color: rgba(0,255,65,0.14);
+      font-size: 17px;
+      margin: 0 18px;
+      line-height: 1;
+      user-select: none;
+    }
+    .pill-nav .nav-links {
+      display: flex;
+      gap: 24px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 2.5px;
+    }
+    .nav-link {
+      color: #cfeccf;
+      cursor: pointer;
+      padding-bottom: 2px;
+      border-bottom: 1.5px solid transparent;
+      transition: color 0.22s, text-shadow 0.22s, border-color 0.22s;
+    }
+    .nav-link:hover {
+      color: #00FF41;
+      text-shadow: 0 0 8px rgba(0,255,65,0.4);
+    }
+    .nav-link.active {
+      color: #00FF41;
+      text-shadow: 0 0 8px rgba(0,255,65,0.4);
+      border-bottom-color: rgba(0,255,65,0.45);
+    }
+
+    @media (max-width: 500px) {
+      .pill-nav { top: 14px; padding: 8px 16px; }
+      .pill-nav .nav-divider { margin: 0 11px; font-size: 14px; }
+      .pill-nav .nav-links { gap: 14px; font-size: 9px; letter-spacing: 1.2px; }
+      .pill-nav .nav-sb { font-size: 11px; letter-spacing: 1.5px; }
+    }
+
+    /* ── CARDS & INTERACTIONS ── */
+    .cta-btn:hover {
+      background: rgba(0,255,65,0.06) !important;
+      border-color: rgba(0,255,65,0.5) !important;
+      box-shadow: 0 0 20px rgba(0,255,65,0.06) !important;
+    }
+    .case-card:hover  { border-color: rgba(0,255,65,0.2) !important; background: rgba(8,16,10,0.85) !important; }
+    .case-card:hover .case-arrow { color: rgba(0,255,65,0.6) !important; }
+    .contact-link:hover { color: #00FF41 !important; }
+    .esc-btn:hover { border-color: rgba(0,255,65,0.3) !important; color: #00FF41 !important; }
+    .about-work-btn:hover {
+      background: rgba(0,255,65,0.06) !important;
+      border-color: rgba(0,255,65,0.45) !important;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ═══ MATRIX CANVAS ═══ -->
+  <canvas id="matrix-canvas" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; opacity: 0.22;"></canvas>
+
+  <!-- ═══ VIGNETTE ═══ -->
+  <div style="position: fixed; inset: 0; z-index: 1; pointer-events: none; background: radial-gradient(ellipse at center, rgba(2,10,2,0.15) 0%, transparent 55%), radial-gradient(ellipse at center, transparent 30%, rgba(1,5,1,0.55) 100%);"></div>
+
+  <!-- ═══ CRT SCANLINES ═══ -->
+  <div style="position: fixed; inset: 0; z-index: 2; pointer-events: none; background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,255,65,0.015) 2px, rgba(0,255,65,0.015) 4px);"></div>
+
+  <!-- ═══ FLOATING PILL NAV ═══ -->
+  <nav class="pill-nav">
+    <span class="nav-sb" onclick="navigateTo('')">SB</span>
+    <span class="nav-divider">│</span>
+    <div class="nav-links">
+      <span id="nav-about"   class="nav-link" onclick="navigateTo('about')">ABOUT</span>
+      <span id="nav-work"    class="nav-link" onclick="goHome('work')">WORK</span>
+      <span id="nav-contact" class="nav-link" onclick="goHome('contact')">CONTACT</span>
+    </div>
+  </nav>
+
+  <!-- ═══ MAIN SCROLL CONTAINER ═══ -->
+  <main id="scroll-main" style="position: fixed; inset: 0; z-index: 3; overflow-y: auto; overflow-x: hidden; animation: screenFlicker 8s ease-in-out infinite;">
+
+    <!-- ══ HOME VIEW ══ -->
+    <div id="home-view">
+      <div style="max-width: 740px; margin: 0 auto; padding: 0 28px;">
+
+        <!-- HERO -->
+        <section id="hero" style="min-height: 100vh; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding-top: 80px; gap: 0; position: relative;">
+          <div style="font-family: 'JetBrains Mono', monospace; font-size: 10px; color: rgba(0,255,65,0.22); letter-spacing: 8px; text-transform: uppercase; margin-bottom: 36px;">SYSTEM INTERFACE V4.2.1</div>
+          <h1 id="hero-name" style="font-family: 'JetBrains Mono', monospace; font-size: clamp(36px, 8vw, 76px); color: #00FF41; line-height: 1; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; animation: nameGlow 4s ease-in-out infinite; margin: 0;">SANDEEP BALAJI</h1>
+          <div style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: rgba(255,255,255,0.3); letter-spacing: 8px; text-transform: uppercase; margin-top: 20px;">PRODUCT DESIGNER</div>
+          <div style="margin-top: 52px;">
+            <a onclick="goHome('work')" class="cta-btn" style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #00FF41; border: 1px solid rgba(0,255,65,0.2); padding: 14px 34px; cursor: pointer; letter-spacing: 4px; transition: all 0.4s ease; display: inline-block;">&#9654; VIEW CASE FILES</a>
+          </div>
+          <div id="scroll-indicator" style="position: absolute; bottom: 36px; left: 50%; transform: translateX(-50%); font-family: 'JetBrains Mono', monospace; font-size: 10px; color: rgba(0,255,65,0.2); letter-spacing: 6px; animation: blinkSlow 3s ease-in-out infinite; white-space: nowrap; transition: opacity 0.5s;">[ SCROLL ]</div>
+        </section>
+
+        <!-- WORK -->
+        <section id="work" style="padding: 0 0 100px;">
+          <div style="font-family: 'JetBrains Mono', monospace; font-size: 10px; color: rgba(0,255,65,0.25); letter-spacing: 5px; margin-bottom: 32px;">// CASE_FILES</div>
+          <div id="cases-container" style="display: flex; flex-direction: column; gap: 16px;"></div>
+        </section>
+
+        <!-- CONTACT -->
+        <section id="contact" style="padding: 0 0 120px;">
+          <div style="font-family: 'JetBrains Mono', monospace; font-size: 10px; color: rgba(0,255,65,0.25); letter-spacing: 5px; margin-bottom: 24px;">// CONTACT</div>
+          <div style="background: rgba(2,10,2,0.78); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border: 1px solid rgba(0,255,65,0.07); border-radius: 6px; overflow: hidden;">
+            <div style="display: flex; align-items: center; gap: 8px; padding: 13px 18px; background: rgba(0,0,0,0.25); border-bottom: 1px solid rgba(0,255,65,0.04);">
+              <div style="width: 10px; height: 10px; border-radius: 50%; background: #ff5f57; opacity: 0.7;"></div>
+              <div style="width: 10px; height: 10px; border-radius: 50%; background: #febc2e; opacity: 0.7;"></div>
+              <div style="width: 10px; height: 10px; border-radius: 50%; background: #28c840; opacity: 0.7;"></div>
+              <span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: rgba(255,255,255,0.18); margin-left: 10px;">connect.sh</span>
+            </div>
+            <div style="padding: 22px 22px 26px; font-family: 'JetBrains Mono', monospace; font-size: 13px;">
+              <div style="color: rgba(255,255,255,0.4); margin-bottom: 14px;">sandeep@sys <span style="color: rgba(0,255,65,0.5);">~</span> % connect --list</div>
+              <div style="display: flex; flex-direction: column; gap: 4px;">
+                <a href="mailto:product@aiaccountant.com" class="contact-link" style="display: flex; gap: 12px; align-items: center; color: rgba(255,255,255,0.75); padding: 8px 0; transition: color 0.3s;">
+                  <span style="color: rgba(0,255,65,0.3); min-width: 85px; font-size: 12px; letter-spacing: 1px;">[email]</span>
+                  <span>product@aiaccountant.com</span>
+                </a>
+                <a href="https://linkedin.com/in/sandeep-balaji" class="contact-link" style="display: flex; gap: 12px; align-items: center; color: rgba(255,255,255,0.75); padding: 8px 0; transition: color 0.3s;">
+                  <span style="color: rgba(0,255,65,0.3); min-width: 85px; font-size: 12px; letter-spacing: 1px;">[linkedin]</span>
+                  <span>/in/sandeep-balaji</span>
+                </a>
+                <a href="https://github.com/sandeepbalaji" class="contact-link" style="display: flex; gap: 12px; align-items: center; color: rgba(255,255,255,0.75); padding: 8px 0; transition: color 0.3s;">
+                  <span style="color: rgba(0,255,65,0.3); min-width: 85px; font-size: 12px; letter-spacing: 1px;">[github]</span>
+                  <span>@sandeepbalaji</span>
+                </a>
+                <a href="https://dribbble.com/sandeepbalaji" class="contact-link" style="display: flex; gap: 12px; align-items: center; color: rgba(255,255,255,0.75); padding: 8px 0; transition: color 0.3s;">
+                  <span style="color: rgba(0,255,65,0.3); min-width: 85px; font-size: 12px; letter-spacing: 1px;">[dribbble]</span>
+                  <span>@sandeepbalaji</span>
+                </a>
+              </div>
+              <div style="color: rgba(255,255,255,0.4); margin-top: 14px;">sandeep@sys <span style="color: rgba(0,255,65,0.5);">~</span> % <span style="animation: blink 1.2s step-end infinite; color: rgba(0,255,65,0.5);">&#9610;</span></div>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </div><!-- /home-view -->
+
+    <!-- ══ ABOUT VIEW ══ -->
+    <div id="about-view" style="display: none;">
+      <div style="max-width: 740px; margin: 0 auto; padding: 0 28px;">
+
+        <!-- Page header -->
+        <div style="padding-top: 110px; padding-bottom: 52px; text-align: center;">
+          <div style="font-family: 'JetBrains Mono', monospace; font-size: 10px; color: rgba(0,255,65,0.22); letter-spacing: 8px; text-transform: uppercase; margin-bottom: 22px;">SYSTEM INTERFACE V4.2.1 / ABOUT</div>
+          <h1 style="font-family: 'JetBrains Mono', monospace; font-size: clamp(28px, 6vw, 52px); color: #00FF41; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; text-shadow: 0 0 10px rgba(0,255,65,0.3), 0 0 40px rgba(0,255,65,0.1);">SANDEEP BALAJI</h1>
+          <div style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: rgba(255,255,255,0.3); letter-spacing: 7px; text-transform: uppercase; margin-top: 16px;">PRODUCT DESIGNER · FINTECH</div>
+        </div>
+
+        <!-- Terminal card -->
+        <div style="font-family: 'JetBrains Mono', monospace; font-size: 10px; color: rgba(0,255,65,0.25); letter-spacing: 5px; margin-bottom: 24px;">// ABOUT</div>
+        <div style="background: rgba(2,10,2,0.78); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border: 1px solid rgba(0,255,65,0.07); border-radius: 6px; overflow: hidden;">
+          <div style="display: flex; align-items: center; gap: 8px; padding: 13px 18px; background: rgba(0,0,0,0.25); border-bottom: 1px solid rgba(0,255,65,0.04);">
+            <div style="width: 10px; height: 10px; border-radius: 50%; background: #ff5f57; opacity: 0.7;"></div>
+            <div style="width: 10px; height: 10px; border-radius: 50%; background: #febc2e; opacity: 0.7;"></div>
+            <div style="width: 10px; height: 10px; border-radius: 50%; background: #28c840; opacity: 0.7;"></div>
+            <span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: rgba(255,255,255,0.18); margin-left: 10px;">about.sh</span>
+          </div>
+          <div style="padding: 22px 22px 26px; font-family: 'JetBrains Mono', monospace; font-size: 13px; line-height: 2;">
+            <div style="color: rgba(255,255,255,0.4);">sandeep@sys <span style="color: rgba(0,255,65,0.5);">~</span> % whoami</div>
+            <div style="color: rgba(255,255,255,0.85);">Sandeep Balaji — Product Designer, fintech</div>
+            <div style="height: 10px;"></div>
+            <div style="color: rgba(255,255,255,0.4);">sandeep@sys <span style="color: rgba(0,255,65,0.5);">~</span> % cat about.txt</div>
+            <div style="color: rgba(255,255,255,0.82);">8+ years designing financial products used by millions.</div>
+            <div style="color: rgba(255,255,255,0.82);">I turn complex financial data into clear, trustworthy</div>
+            <div style="color: rgba(255,255,255,0.82);">interfaces. From seed-stage startups to public banks.</div>
+            <div style="height: 10px;"></div>
+            <div style="color: rgba(255,255,255,0.4);">sandeep@sys <span style="color: rgba(0,255,65,0.5);">~</span> % cat values.txt</div>
+            <div style="color: rgba(255,255,255,0.82);">I believe great design earns trust. In fintech, clarity</div>
+            <div style="color: rgba(255,255,255,0.82);">isn't a nice-to-have — it's what keeps people from</div>
+            <div style="color: rgba(255,255,255,0.82);">making costly mistakes with their money.</div>
+            <div style="height: 10px;"></div>
+            <div style="color: rgba(255,255,255,0.4);">sandeep@sys <span style="color: rgba(0,255,65,0.5);">~</span> % ls skills/</div>
+            <div style="display: flex; flex-wrap: wrap; gap: 4px 18px; color: rgba(0,255,65,0.6);">
+              <span>ux-research</span><span>prototyping</span><span>design-systems</span><span>data-viz</span><span>motion</span><span>accessibility</span>
+            </div>
+            <div style="height: 10px;"></div>
+            <div style="color: rgba(255,255,255,0.4);">sandeep@sys <span style="color: rgba(0,255,65,0.5);">~</span> % <span style="animation: blink 1.2s step-end infinite; color: rgba(0,255,65,0.5);">&#9610;</span></div>
+          </div>
+        </div>
+
+        <!-- Stats row -->
+        <div style="display: flex; gap: clamp(24px, 6vw, 56px); flex-wrap: wrap; justify-content: center; padding: 48px 0; margin-top: 8px; border-top: 1px solid rgba(0,255,65,0.05); border-bottom: 1px solid rgba(0,255,65,0.05);">
+          <div style="text-align: center;">
+            <div style="font-family: 'JetBrains Mono', monospace; font-size: clamp(28px, 5vw, 40px); color: #00FF41; font-weight: 700; line-height: 1; letter-spacing: 0.02em;">8+</div>
+            <div style="font-family: 'JetBrains Mono', monospace; font-size: 10px; color: rgba(255,255,255,0.4); letter-spacing: 2px; text-transform: uppercase; margin-top: 8px;">YEARS EXP</div>
+          </div>
+          <div style="text-align: center;">
+            <div style="font-family: 'JetBrains Mono', monospace; font-size: clamp(28px, 5vw, 40px); color: #00FF41; font-weight: 700; line-height: 1; letter-spacing: 0.02em;">4M+</div>
+            <div style="font-family: 'JetBrains Mono', monospace; font-size: 10px; color: rgba(255,255,255,0.4); letter-spacing: 2px; text-transform: uppercase; margin-top: 8px;">USERS SERVED</div>
+          </div>
+          <div style="text-align: center;">
+            <div style="font-family: 'JetBrains Mono', monospace; font-size: clamp(28px, 5vw, 40px); color: #00FF41; font-weight: 700; line-height: 1; letter-spacing: 0.02em;">$4.2B</div>
+            <div style="font-family: 'JetBrains Mono', monospace; font-size: 10px; color: rgba(255,255,255,0.4); letter-spacing: 2px; text-transform: uppercase; margin-top: 8px;">ASSETS IMPACTED</div>
+          </div>
+          <div style="text-align: center;">
+            <div style="font-family: 'JetBrains Mono', monospace; font-size: clamp(28px, 5vw, 40px); color: #00FF41; font-weight: 700; line-height: 1; letter-spacing: 0.02em;">12</div>
+            <div style="font-family: 'JetBrains Mono', monospace; font-size: 10px; color: rgba(255,255,255,0.4); letter-spacing: 2px; text-transform: uppercase; margin-top: 8px;">COUNTRIES</div>
+          </div>
+        </div>
+
+        <!-- CTA to Work -->
+        <div style="text-align: center; padding: 52px 0 120px;">
+          <div style="font-family: 'JetBrains Mono', monospace; font-size: 10px; color: rgba(0,255,65,0.22); letter-spacing: 5px; margin-bottom: 22px;">READY TO SEE THE WORK?</div>
+          <a onclick="navigateTo(''); setTimeout(() => scrollToSection('work'), 80);" class="about-work-btn" style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #00FF41; border: 1px solid rgba(0,255,65,0.2); padding: 14px 34px; cursor: pointer; letter-spacing: 4px; transition: all 0.4s ease; display: inline-block;">&#9654; VIEW CASE FILES</a>
+        </div>
+
+      </div>
+    </div><!-- /about-view -->
+
+  </main>
+
+  <!-- ═══ CASE STUDY MODAL ═══ -->
+  <div id="modal" onclick="handleModalClick(event)" style="display: none; position: fixed; inset: 0; z-index: 200; background: rgba(3,5,3,0.94); backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px); overflow-y: auto; justify-content: center; padding: 68px 24px 48px;">
+    <div id="modal-inner" onclick="event.stopPropagation()" style="width: 100%; max-width: 700px; height: fit-content; margin: 0 auto;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+        <span style="font-family: 'JetBrains Mono', monospace; font-size: 10px; color: rgba(0,255,65,0.25); letter-spacing: 4px;">// CASE_FILE</span>
+        <button onclick="closeModal()" class="esc-btn" style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: rgba(255,255,255,0.4); background: none; border: 1px solid rgba(255,255,255,0.08); border-radius: 4px; padding: 7px 14px; cursor: pointer; transition: all 0.3s; letter-spacing: 2px;">[ESC]</button>
+      </div>
+      <div style="background: rgba(5,10,8,0.8); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border: 1px solid rgba(0,255,65,0.08); border-radius: 6px; padding: clamp(26px, 4vw, 44px);">
+        <h2 id="modal-title" style="font-family: 'JetBrains Mono', monospace; font-size: clamp(20px, 3vw, 30px); color: rgba(255,255,255,0.95); font-weight: 700; line-height: 1.2; letter-spacing: 0.03em;"></h2>
+        <div id="modal-role" style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: rgba(0,255,65,0.5); margin-top: 8px; letter-spacing: 1.5px;"></div>
+        <div id="modal-metrics" style="display: flex; gap: clamp(20px, 4vw, 36px); flex-wrap: wrap; padding: 26px 0; margin-top: 24px; border-top: 1px solid rgba(0,255,65,0.06); border-bottom: 1px solid rgba(0,255,65,0.06);"></div>
+        <div style="display: flex; flex-direction: column; gap: 30px; margin-top: 30px;">
+          <div>
+            <h3 style="font-family: 'JetBrains Mono', monospace; font-size: 10px; color: rgba(0,255,65,0.5); letter-spacing: 4px; margin-bottom: 14px;">THE PROBLEM</h3>
+            <p id="modal-problem" style="font-family: 'Inter', sans-serif; font-size: 15px; color: rgba(255,255,255,0.72); line-height: 1.75;"></p>
+          </div>
+          <div>
+            <h3 style="font-family: 'JetBrains Mono', monospace; font-size: 10px; color: rgba(0,255,65,0.5); letter-spacing: 4px; margin-bottom: 14px;">THE APPROACH</h3>
+            <p id="modal-solution" style="font-family: 'Inter', sans-serif; font-size: 15px; color: rgba(255,255,255,0.72); line-height: 1.75;"></p>
+          </div>
+          <div>
+            <h3 style="font-family: 'JetBrains Mono', monospace; font-size: 10px; color: rgba(0,255,65,0.5); letter-spacing: 4px; margin-bottom: 14px;">THE OUTCOME</h3>
+            <p id="modal-outcome" style="font-family: 'Inter', sans-serif; font-size: 15px; color: rgba(255,255,255,0.72); line-height: 1.75;"></p>
+          </div>
+        </div>
+        <div id="modal-tags" style="display: flex; gap: 8px; flex-wrap: wrap; margin-top: 30px; padding-top: 22px; border-top: 1px solid rgba(0,255,65,0.06);"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ═══ CASE DATA ═══
+    const cases = [
+      {
+        title: 'NeoBank — Digital Banking Redesign',
+        role: 'Lead Product Designer', year: '2025',
+        metrics: [{ label: 'Conversion', value: '+47%' }, { label: 'NPS Score', value: '72' }, { label: 'Time to Onboard', value: '-63%' }],
+        brief: 'Redesigned the end-to-end onboarding and core banking experience for 4M+ users across mobile and web.',
+        problem: 'Legacy onboarding flow had a 67% drop-off rate with confusing KYC verification steps and poor mobile experience that frustrated users at every turn.',
+        solution: 'Streamlined identity verification to 3 steps with real-time document scanning, progressive disclosure, and contextual help. Built a unified dashboard with customizable widgets and smart notifications.',
+        outcome: 'Conversion improved 47%, NPS jumped from 34 to 72, and average onboarding time dropped from 12 minutes to 4.5 minutes. The redesign directly contributed to a $28M Series C.',
+        tags: ['Mobile', 'Design System', 'User Research'],
+      },
+      {
+        title: 'CryptoVault — Trading Dashboard',
+        role: 'Design Lead', year: '2024',
+        metrics: [{ label: 'DAU', value: '2.3M' }, { label: 'Trade Volume', value: '+156%' }, { label: 'D30 Retention', value: '41%' }],
+        brief: 'Designed a professional-grade crypto trading interface that made institutional tools accessible to retail investors.',
+        problem: 'Existing dashboard overwhelmed new users with 40+ data points and no progressive complexity. Advanced traders found the tools too basic.',
+        solution: 'Created three experience tiers — Simple, Standard, and Pro — with an adaptive interface that learns user behavior. Built a modular widget system with drag-and-drop customization.',
+        outcome: '2.3M daily active users within 6 months. Trade volume increased 156% as simplified mode converted casual browsers into active traders.',
+        tags: ['Data Visualization', 'Real-time Systems', 'Accessibility'],
+      },
+      {
+        title: 'PayFlow — Payment Infrastructure',
+        role: 'Senior Product Designer', year: '2024',
+        metrics: [{ label: 'Error Rate', value: '-68%' }, { label: 'Resolve Time', value: '3.2m' }, { label: 'Clients', value: '340+' }],
+        brief: 'Redesigned the merchant payment processing dashboard serving 340+ enterprise clients across 12 countries.',
+        problem: 'Payment failures were hard to diagnose — merchants spent an average of 23 minutes per investigation across 4 disconnected screens.',
+        solution: 'Built a unified transaction intelligence view with real-time error classification, AI-suggested fixes, and one-click retry flows. Added predictive alerts for recurring issues.',
+        outcome: 'Error resolution dropped from 23 minutes to 3.2 minutes. Payment error rate decreased 68% through proactive alerting. Helped close 89 new enterprise accounts.',
+        tags: ['Enterprise', 'Developer Experience', 'Analytics'],
+      },
+      {
+        title: 'WealthAI — Robo-Advisory Platform',
+        role: 'Principal Designer', year: '2023–2025',
+        metrics: [{ label: 'AUM', value: '$4.2B' }, { label: 'Satisfaction', value: '94%' }, { label: 'Engagement', value: '73%' }],
+        brief: 'Designed the end-to-end experience for an AI-powered wealth management platform managing $4.2B in assets.',
+        problem: 'Users distrusted AI financial advice. Only 12% completed risk profiling, and 78% checked portfolios less than once a month.',
+        solution: 'Designed transparent AI with "show your work" explanations for every recommendation. Created an interactive risk simulator and milestone-based portfolio tracking with life-event triggers.',
+        outcome: 'Platform grew to $4.2B AUM. Risk profiling completion rose from 12% to 89%. Monthly engagement jumped to 73% with the milestone tracker.',
+        tags: ['AI/ML', 'Trust & Transparency', 'Financial Modeling'],
+      },
+    ];
+
+    // ═══ RENDER CASE CARDS ═══
+    const casesContainer = document.getElementById('cases-container');
+    cases.forEach((c, idx) => {
+      const metricsHTML = c.metrics.map(m => `
+        <div style="display:flex;flex-direction:column;gap:3px;">
+          <span style="font-family:'JetBrains Mono',monospace;font-size:clamp(20px,2.5vw,28px);color:#00FF41;font-weight:700;line-height:1;letter-spacing:0.02em;">${m.value}</span>
+          <span style="font-family:'JetBrains Mono',monospace;font-size:10px;color:rgba(255,255,255,0.4);text-transform:uppercase;letter-spacing:1.5px;">${m.label}</span>
+        </div>`).join('');
+      const wrapper = document.createElement('div');
+      wrapper.setAttribute('data-case-card', '');
+      wrapper.style.position = 'relative';
+      wrapper.innerHTML = `
+        <div data-dim-overlay style="position:absolute;inset:-36px -52px;background:radial-gradient(ellipse at center,rgba(5,8,5,0.5) 20%,transparent 70%);pointer-events:none;opacity:0;transition:opacity 1.2s ease;z-index:0;border-radius:40px;"></div>
+        <div class="case-card" onclick="openCase(${idx})" style="position:relative;z-index:1;background:rgba(2,10,2,0.78);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(0,255,65,0.07);border-radius:6px;padding:26px 28px;cursor:pointer;transition:border-color 0.4s ease,background 0.4s ease;">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:16px;">
+            <div style="flex:1;min-width:0;">
+              <div style="font-family:'JetBrains Mono',monospace;font-size:clamp(14px,1.8vw,18px);color:rgba(255,255,255,0.92);font-weight:600;letter-spacing:0.03em;">${c.title}</div>
+              <div style="font-family:'JetBrains Mono',monospace;font-size:11px;color:rgba(255,255,255,0.35);margin-top:6px;letter-spacing:1px;">${c.role} · ${c.year}</div>
+            </div>
+            <span class="case-arrow" style="font-family:'JetBrains Mono',monospace;font-size:16px;color:rgba(0,255,65,0.2);flex-shrink:0;transition:color 0.3s;">→</span>
+          </div>
+          <p style="font-family:'Inter',sans-serif;font-size:14px;color:rgba(255,255,255,0.5);margin-top:14px;line-height:1.65;">${c.brief}</p>
+          <div style="display:flex;gap:28px;flex-wrap:wrap;margin-top:18px;padding-top:16px;border-top:1px solid rgba(0,255,65,0.04);">${metricsHTML}</div>
+        </div>`;
+      casesContainer.appendChild(wrapper);
+    });
+
+    // ═══ MATRIX RAIN ═══
+    const canvas = document.getElementById('matrix-canvas');
+    const ctx = canvas.getContext('2d');
+    const CHARS = 'ｦｧｨｩｪｫｬｭｮｯｰｱｲｳｴｵｶｷｸｹｺｻｼｽｾｿﾀﾁﾂﾃﾄﾅﾆﾇﾈﾉﾊﾋﾌﾍﾎﾏﾐﾑﾒﾓﾔﾕﾖﾗﾘﾙﾚﾛﾜﾝABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+    const FONT_SIZE = 15, COL_WIDTH = 27, FRAME_INTERVAL = 62;
+    let drops = [], animId = null, lastFrame = 0;
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    function initCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const cols = Math.floor(canvas.width / COL_WIDTH);
+      const rows = Math.floor(canvas.height / FONT_SIZE);
+      drops = new Array(cols).fill(0).map(() => {
+        // ~45% of columns start already streaming on screen; the rest enter staggered from above
+        if (Math.random() < 0.62) return Math.floor(Math.random() * rows);
+        return -(Math.floor(Math.random() * 60) + 10); // 10–70 rows above top
+      });
+    }
+    function drawRain() {
+      ctx.fillStyle = 'rgba(0,0,0,0.05)';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.font = FONT_SIZE + 'px monospace';
+      for (let i = 0; i < drops.length; i++) {
+        const y = drops[i] * FONT_SIZE;
+        // Only draw when the head is on-screen
+        if (drops[i] >= 0) {
+          const x = i * COL_WIDTH;
+          ctx.fillStyle = 'rgba(0,255,65,0.8)';
+          ctx.fillText(CHARS[(Math.random() * CHARS.length) | 0], x, y);
+          const tl = 4 + ((Math.random() * 6) | 0);
+          for (let t = 1; t <= tl; t++) {
+            const ty = y - t * FONT_SIZE;
+            if (ty < 0) break;
+            const a = 0.35 * (1 - t / (tl + 1));
+            if (a < 0.02) break;
+            ctx.fillStyle = 'rgba(0,255,65,' + a + ')';
+            ctx.fillText(CHARS[(Math.random() * CHARS.length) | 0], x, ty);
+          }
+          // When drop exits bottom, reset to a random distance above the top for staggered re-entry
+          if (y > canvas.height && Math.random() > 0.975) {
+            drops[i] = -(Math.floor(Math.random() * 70) + 15);
+          }
+        }
+        drops[i]++;
+      }
+    }
+    function drawStaticField() {
+      ctx.fillStyle = '#020a02';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = 'rgba(0,255,65,0.8)';
+      ctx.font = FONT_SIZE + 'px monospace';
+      const cols = Math.floor(canvas.width / COL_WIDTH), rows = Math.floor(canvas.height / FONT_SIZE);
+      for (let i = 0; i < cols; i++)
+        for (let j = 0; j < rows; j++)
+          if (Math.random() < 0.15) ctx.fillText(CHARS[(Math.random() * CHARS.length) | 0], i * COL_WIDTH, j * FONT_SIZE);
+    }
+    function tick(ts) {
+      if (ts - lastFrame < FRAME_INTERVAL) { animId = requestAnimationFrame(tick); return; }
+      lastFrame = ts; drawRain();
+      animId = requestAnimationFrame(tick);
+    }
+    initCanvas();
+    if (reducedMotion) { drawStaticField(); canvas.style.opacity = '0.03'; }
+    else animId = requestAnimationFrame(tick);
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) { if (animId) { cancelAnimationFrame(animId); animId = null; } }
+      else if (!reducedMotion && !animId) { lastFrame = 0; animId = requestAnimationFrame(tick); }
+    });
+    let resizeTimer = null;
+    window.addEventListener('resize', () => {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => { initCanvas(); if (reducedMotion) drawStaticField(); }, 200);
+    });
+
+    // ═══ NAME SCRAMBLE (runs once on load) ═══
+    if (!reducedMotion) {
+      const TARGET = 'SANDEEP BALAJI';
+      const nameEl = document.getElementById('hero-name');
+      let sc = TARGET.split('').map(c => c === ' ' ? ' ' : CHARS[(Math.random() * CHARS.length) | 0]);
+      let resolved = 0, frame = 0;
+      nameEl.textContent = sc.join('');
+      const iv = setInterval(() => {
+        frame++;
+        for (let i = resolved; i < TARGET.length; i++)
+          if (TARGET[i] !== ' ') sc[i] = CHARS[(Math.random() * CHARS.length) | 0];
+        if (frame > 10 && frame % 3 === 0) {
+          while (resolved < TARGET.length && TARGET[resolved] === ' ') { sc[resolved] = ' '; resolved++; }
+          if (resolved < TARGET.length) { sc[resolved] = TARGET[resolved]; resolved++; }
+        }
+        nameEl.textContent = sc.join('');
+        if (resolved >= TARGET.length) { clearInterval(iv); nameEl.textContent = TARGET; }
+      }, 55);
+    }
+
+    // ═══ SCROLL INDICATOR ═══
+    const scrollMain = document.getElementById('scroll-main');
+    const scrollIndicator = document.getElementById('scroll-indicator');
+    let hasScrolled = false;
+    scrollMain.addEventListener('scroll', () => {
+      if (scrollMain.scrollTop > 60 && !hasScrolled) {
+        hasScrolled = true;
+        scrollIndicator.style.opacity = '0';
+        setTimeout(() => { scrollIndicator.style.display = 'none'; }, 500);
+      }
+      updateActiveFromScroll();
+    }, { passive: true });
+
+    // ═══ SCROLL TO SECTION ═══
+    function scrollToSection(id) {
+      const el = document.getElementById(id);
+      if (el) {
+        const top = el.getBoundingClientRect().top + scrollMain.scrollTop - 84;
+        scrollMain.scrollTo({ top, behavior: 'smooth' });
+      }
+    }
+
+    // ═══ NAV ACTIVE STATE ═══
+    function updateNavActive(id) {
+      ['about', 'work', 'contact'].forEach(key => {
+        const el = document.getElementById('nav-' + key);
+        if (el) el.classList.toggle('active', key === id);
+      });
+    }
+
+    function updateActiveFromScroll() {
+      if (location.hash === '#about') return;
+      const workEl  = document.getElementById('work');
+      const contactEl = document.getElementById('contact');
+      if (!workEl || !contactEl) return;
+      const scrollTop = scrollMain.scrollTop;
+      const contactTop = contactEl.offsetTop - 120;
+      const workTop    = workEl.offsetTop - 120;
+      if (scrollTop >= contactTop) updateNavActive('contact');
+      else if (scrollTop >= workTop) updateNavActive('work');
+      else updateNavActive(null);
+    }
+
+    // ═══ HASH ROUTER ═══
+    function navigateTo(page) {
+      if (page === 'about') {
+        history.pushState(null, '', '#about');
+      } else {
+        history.pushState(null, '', location.pathname + location.search);
+      }
+      handleRoute();
+    }
+
+    function goHome(sectionId) {
+      const isAbout = location.hash === '#about';
+      if (isAbout) {
+        navigateTo('');
+        setTimeout(() => scrollToSection(sectionId), 80);
+      } else {
+        scrollToSection(sectionId);
+      }
+    }
+
+    function handleRoute() {
+      const isAbout = location.hash === '#about';
+      document.getElementById('home-view').style.display  = isAbout ? 'none'  : 'block';
+      document.getElementById('about-view').style.display = isAbout ? 'block' : 'none';
+      if (isAbout) {
+        document.title = 'Sandeep Balaji — About';
+        scrollMain.scrollTop = 0;
+        updateNavActive('about');
+        // Animate view in
+        const view = document.getElementById('about-view');
+        view.style.animation = 'none';
+        void view.offsetWidth;
+        view.style.animation = 'viewFadeIn 0.35s ease forwards';
+      } else {
+        document.title = 'Sandeep Balaji — Product Designer';
+        updateActiveFromScroll();
+      }
+    }
+
+    window.addEventListener('popstate', handleRoute);
+    handleRoute(); // initial route
+
+    // ═══ INTERSECTION OBSERVER (dim overlays on case cards) ═══
+    setTimeout(() => {
+      const cards = document.querySelectorAll('[data-case-card]');
+      if (cards.length) {
+        const obs = new IntersectionObserver((entries) => {
+          entries.forEach(e => {
+            const overlay = e.target.querySelector('[data-dim-overlay]');
+            if (overlay) overlay.style.opacity = e.isIntersecting ? '1' : '0';
+          });
+        }, { threshold: 0.15, root: scrollMain });
+        cards.forEach(c => obs.observe(c));
+      }
+    }, 400);
+
+    // ═══ MODAL ═══
+    const modal = document.getElementById('modal');
+    function openCase(idx) {
+      const c = cases[idx];
+      document.getElementById('modal-title').textContent = c.title;
+      document.getElementById('modal-role').textContent  = `${c.role} · ${c.year}`;
+      document.getElementById('modal-metrics').innerHTML = c.metrics.map(m => `
+        <div>
+          <div style="font-family:'JetBrains Mono',monospace;font-size:clamp(26px,4vw,38px);color:#00FF41;font-weight:700;line-height:1;letter-spacing:0.02em;">${m.value}</div>
+          <div style="font-family:'JetBrains Mono',monospace;font-size:10px;color:rgba(255,255,255,0.4);text-transform:uppercase;letter-spacing:2px;margin-top:6px;">${m.label}</div>
+        </div>`).join('');
+      document.getElementById('modal-problem').textContent  = c.problem;
+      document.getElementById('modal-solution').textContent = c.solution;
+      document.getElementById('modal-outcome').textContent  = c.outcome;
+      document.getElementById('modal-tags').innerHTML = c.tags.map(t => `
+        <span style="font-family:'JetBrains Mono',monospace;font-size:10px;color:rgba(0,255,65,0.5);background:rgba(0,255,65,0.04);border:1px solid rgba(0,255,65,0.08);border-radius:3px;padding:4px 10px;letter-spacing:1px;">${t}</span>`).join('');
+      modal.style.display = 'flex';
+      modal.style.animation = 'fadeIn 0.3s ease forwards';
+    }
+    function closeModal() { modal.style.display = 'none'; }
+    function handleModalClick(e) { if (e.target === modal) closeModal(); }
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+  </script>
+</body>
+</html>
